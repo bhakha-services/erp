@@ -1,6 +1,9 @@
 x-customizable-image: &customizable_image
-  image: ${CUSTOM_IMAGE:-frappe/erpnext}:${CUSTOM_TAG:-${ERPNEXT_VERSION:-v16.61.0}}
-  pull_policy: always
+  image: ${CUSTOM_IMAGE:-erpnext-custom}:${CUSTOM_TAG:-latest}
+  build:
+    context: .
+    dockerfile: Dockerfile
+  pull_policy: build
   restart: ${RESTART_POLICY:-unless-stopped}
 
 x-depends-on-configurator: &depends_on_configurator
@@ -92,12 +95,17 @@ services:
         if [ -d "sites/$$SITE_NAME" ]; then
           echo "Site $$SITE_NAME already exists, skipping creation";
         else
-          bench new-site --mariadb-user-host-login-scope='%' --admin-password="$$ADMIN_PASSWORD" --db-root-username=root --db-root-password="$$DB_PASSWORD" --install-app erpnext --set-default "$$SITE_NAME";
+          INSTALL_FLAGS="";
+          for app in $$(echo "$$INSTALL_APPS" | tr ',' ' '); do
+            INSTALL_FLAGS="$$INSTALL_FLAGS --install-app $$app";
+          done;
+          bench new-site --mariadb-user-host-login-scope='%' --admin-password="$$ADMIN_PASSWORD" --db-root-username=root --db-root-password="$$DB_PASSWORD" $$INSTALL_FLAGS --set-default "$$SITE_NAME";
         fi;
     environment:
       SITE_NAME: ${SITE_NAME:?SITE_NAME must be set (e.g. erp.example.com)}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD must be set}
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+      INSTALL_APPS: ${INSTALL_APPS:-erpnext,hrms,india_compliance,telephony,helpdesk,insights}
     volumes:
       - sites:/home/frappe/frappe-bench/sites
 
