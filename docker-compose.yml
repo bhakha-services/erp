@@ -1,9 +1,6 @@
 x-customizable-image: &customizable_image
-  image: ${CUSTOM_IMAGE:-erpnext-custom}:${CUSTOM_TAG:-latest}
-  build:
-    context: .
-    dockerfile: Dockerfile
-  pull_policy: build
+  image: ${CUSTOM_IMAGE:-frappe/erpnext}:${CUSTOM_TAG:-${ERPNEXT_VERSION:-v16.61.0}}
+  pull_policy: always
   restart: ${RESTART_POLICY:-unless-stopped}
 
 x-depends-on-configurator: &depends_on_configurator
@@ -105,7 +102,7 @@ services:
       SITE_NAME: ${SITE_NAME:?SITE_NAME must be set (e.g. erp.example.com)}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD must be set}
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
-      INSTALL_APPS: ${INSTALL_APPS:-erpnext,hrms,india_compliance,telephony,helpdesk,insights}
+      INSTALL_APPS: ${INSTALL_APPS:-erpnext}
     volumes:
       - sites:/home/frappe/frappe-bench/sites
 
